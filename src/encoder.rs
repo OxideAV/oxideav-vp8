@@ -344,7 +344,7 @@ impl BoolEncoder {
 
     /// Encode `num_bits` flag bits MSB-first at the flat probability of
     /// 128 (i.e. the §7.3 `L(n)` macro), exactly as `num_bits`
-    /// iterations of `write_bool``(128, …)` would.
+    /// iterations of `write_bool(128, …)` would.
     ///
     /// Specialised register-local loop: at the fixed probability 128 the
     /// §7.3 interval split collapses to a pure shift —

@@ -800,7 +800,7 @@ mod registry {
         }
     }
 
-    /// `oxideav_core::Decoder` impl driving [`Vp8DecoderState`].
+    /// `oxideav_core::Decoder` impl driving [`Vp8DecoderState`](crate::state::Vp8DecoderState).
     ///
     /// Each `send_packet` queues one compressed packet; `receive_frame`
     /// consumes queued packets and feeds them to

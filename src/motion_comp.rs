@@ -43,7 +43,7 @@
 //! * [`SIXTAP_FILTERS`] / [`BILINEAR_FILTERS`] / [`FilterSet`] /
 //!   [`filter_set_for_version`] — the §18.3 filter tables and the §20.14
 //!   version→tap-set selector.
-//! * [`interp`] / [`sixtap_horiz`] / [`sixtap_vert`] / [`sixtap_2d`] —
+//! * [`interp`] / `sixtap_horiz` / `sixtap_vert` / [`sixtap_2d`] —
 //!   the §18.3 / §20.14 one-dimensional convolution primitives.
 //! * [`fetch_block_whole_pixel`] — the §20.14 `build_mc_border`
 //!   edge-replicated 4×4 block fetch, specialised to whole-pixel offsets
@@ -223,7 +223,7 @@ fn avg(c1: i32, c2: i32, c3: i32, c4: i32) -> i32 {
 /// vector is `avg(v, v, v, v)` of that one vector. The §20.14 reference
 /// decoder writes this as the closed form
 /// `(c + 1 + (c >> 31) * 2) / 2` per component, which equals
-/// `avg(c, c, c, c)`; we use [`avg`] directly so the single §18.1
+/// `avg(c, c, c, c)`; we use `avg` directly so the single §18.1
 /// primitive backs both the whole-MB and (future) SPLITMV chroma paths.
 ///
 /// `luma_mv` must already be the §18.1 stored (doubled) luma vector —

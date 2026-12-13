@@ -406,7 +406,7 @@ pub fn inverse_dct_4x4(input: &[i16; 16], output: &mut [i16; 16]) {
 ///
 /// Path split: under nightly + `simd` the second IDCT pass is folded
 /// with a lane-wide §14.5 add-clamp store
-/// ([`inverse_dct_4x4_add_into_simd`]), which the round-286 A/B
+/// (`inverse_dct_4x4_add_into_simd`), which the round-286 A/B
 /// (`idct_add_residue_fusion`) measured faster than the unfused
 /// sequence. On the scalar (stable / default-CI) path the unfused
 /// sequence already autovectorises the full 16-element add-clamp as one

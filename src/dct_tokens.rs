@@ -698,8 +698,8 @@ const ABOVE_CONTEXT_INDEX: [usize; 25] = [
 /// rule); a freshly [`Default`]-constructed context satisfies that.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct MbEntropyCtx {
-    /// The nine non-zero flags, indexed by [`LEFT_CONTEXT_INDEX`] /
-    /// [`ABOVE_CONTEXT_INDEX`]: slots 0..3 = Y, 4..5 = U, 6..7 = V,
+    /// The nine non-zero flags, indexed by `LEFT_CONTEXT_INDEX` /
+    /// `ABOVE_CONTEXT_INDEX`: slots 0..3 = Y, 4..5 = U, 6..7 = V,
     /// 8 = Y2.
     pub nonzero: [bool; MB_ENTROPY_CTX_LEN],
 }

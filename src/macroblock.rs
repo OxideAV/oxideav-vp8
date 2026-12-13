@@ -597,7 +597,7 @@ pub const IF_YMODE_PROB_DEFAULTS: [u8; 4] = [112, 86, 140, 37];
 
 /// `bmode_prob` from RFC 6386 §16.1 — the fixed nine-entry sub-block
 /// mode probability table used on interframes. On interframes the
-/// sub-block mode walks the same [`BMODE_TREE`] as on key frames but
+/// sub-block mode walks the same `BMODE_TREE` as on key frames but
 /// against this single context-free probability vector (whereas key
 /// frames use the §11.5 `[above][left][9]` table).
 pub const IF_BMODE_PROB: [u8; 9] = [120, 90, 79, 133, 87, 85, 80, 111, 151];
@@ -627,10 +627,10 @@ pub const IF_UV_MODE_PROB_DEFAULTS: [u8; 3] = [162, 101, 204];
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct InterFrameIntraProbs {
     /// Resolved `ymode_prob[4]` — the four probabilities walked
-    /// against [`IF_YMODE_TREE`] (root + the two depth-1 subtrees).
+    /// against `IF_YMODE_TREE` (root + the two depth-1 subtrees).
     pub y_mode_prob: [u8; 4],
     /// Resolved `uv_mode_prob[3]` — the three probabilities walked
-    /// against [`UV_MODE_TREE`].
+    /// against `UV_MODE_TREE`.
     pub uv_mode_prob: [u8; 3],
 }
 

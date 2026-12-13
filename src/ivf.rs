@@ -38,7 +38,7 @@
 //!
 //! This module is reachable with `default-features = false`. It uses
 //! only `std` primitives and the crate's own [`Vp8Error`] /
-//! [`Result`](crate::error::Result) surface.
+//! [`Result`] surface.
 
 use crate::error::{Result, Vp8Error};
 

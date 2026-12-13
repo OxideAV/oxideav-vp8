@@ -432,7 +432,7 @@ fn round_div2_simd(
 /// as `(i * 35468) >> 16`, matching the §14.4 inverse exactly.
 ///
 /// Dispatch: always the scalar path. The §14.4 SIMD partner
-/// [`forward_dct_4x4_simd`] (compiled under the nightly-only `simd`
+/// `forward_dct_4x4_simd` (compiled under the nightly-only `simd`
 /// feature) is kept available and is asserted byte-exact against the
 /// scalar listing on a 21-input stress set
 /// (`fdct_forward_simd_matches_scalar_on_stress_inputs`), but the
@@ -442,7 +442,7 @@ fn round_div2_simd(
 /// the eight fixed-point `c_mul` / `s_mul` lane-wide multiplies per
 /// pass (× 2 passes) plus the lane-wide `round_div2_simd` mask + select
 /// don't pipeline as well as the scalar path. Round 247 therefore
-/// routes the public dispatcher to [`forward_dct_4x4_scalar`] under
+/// routes the public dispatcher to `forward_dct_4x4_scalar` under
 /// every feature configuration; the `_simd` implementation stays in
 /// place so a future round can re-target it (e.g. on a host where the
 /// regression flips), and the byte-equivalence test now calls the

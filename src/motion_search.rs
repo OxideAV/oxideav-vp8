@@ -108,7 +108,7 @@ pub const QUARTER_PIXEL_STEP: i16 = 1;
 /// inside `u32` and inside `i32` for downstream arithmetic.
 ///
 /// Dispatch: always the scalar path. The §17 SIMD partner
-/// [`block_sad_16x16_simd`] (compiled under the nightly-only `simd`
+/// `block_sad_16x16_simd` (compiled under the nightly-only `simd`
 /// feature) is kept available and is asserted byte-exact against the
 /// scalar listing on a 21-input stress set
 /// (`block_sad_simd_matches_scalar_on_stress_inputs`), but the
@@ -125,7 +125,7 @@ pub const QUARTER_PIXEL_STEP: i16 = 1;
 /// that synthesis into one [`sixtap_mb_luma`] pass per candidate) and
 /// pessimises the surrounding scheduling enough to swamp the
 /// leaf-level win. Routing the public dispatcher
-/// to [`block_sad_16x16_scalar`] under every feature configuration
+/// to `block_sad_16x16_scalar` under every feature configuration
 /// keeps the descent stages on their fastest measured shape; the
 /// `_simd` implementation stays in place so a future round can
 /// re-target it (e.g. on a host where the regression flips, or with a

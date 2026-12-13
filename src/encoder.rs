@@ -344,7 +344,7 @@ impl BoolEncoder {
 
     /// Encode `num_bits` flag bits MSB-first at the flat probability of
     /// 128 (i.e. the §7.3 `L(n)` macro), exactly as `num_bits`
-    /// iterations of [`write_bool`]`(128, …)` would.
+    /// iterations of `write_bool``(128, …)` would.
     ///
     /// Specialised register-local loop: at the fixed probability 128 the
     /// §7.3 interval split collapses to a pure shift —
@@ -637,7 +637,7 @@ pub fn write_segment_update_flags(enc: &mut BoolEncoder, enabled: bool) {
 /// node.
 ///
 /// The writer ([`write_update_segmentation`]) lays the bits out exactly as
-/// [`crate::coded_header::parse_update_segmentation`] reads them, so the
+/// `crate::coded_header::parse_update_segmentation` reads them, so the
 /// decoder recovers this struct field-for-field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct UpdateSegmentationLayer {
@@ -679,7 +679,7 @@ pub struct UpdateSegmentationLayer {
 ///    flags, each followed by an 8-bit `segment_prob` when present.
 ///
 /// This is the exact byte layout
-/// [`crate::coded_header::parse_update_segmentation`] reads (which is
+/// `crate::coded_header::parse_update_segmentation` reads (which is
 /// itself the §19.2 table verbatim), so the decoder reconstructs the
 /// [`crate::coded_header::UpdateSegmentation`] this layer describes.
 pub fn write_update_segmentation(enc: &mut BoolEncoder, layer: &UpdateSegmentationLayer) {
@@ -809,7 +809,7 @@ pub fn write_loop_filter(
 /// The encoder's §15 post-walk filter pass reads the *effective*
 /// deltas — the values it just wrote plus the carried values for any
 /// `None` slot. The encoder maintains its own carried state across
-/// frames inside [`Vp8InterStreamEncoder`].
+/// frames inside [`Vp8InterStreamEncoder`](crate::stream::Vp8InterStreamEncoder).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LoopFilterDeltas {
     /// §19.2 `loop_filter_adj_enable` (L1).
@@ -2654,7 +2654,7 @@ fn decisive_minimum(costs: &[f64]) -> (usize, bool) {
 const TRELLIS_LAMBDA_SCALE: f64 = 0.04;
 
 /// Trellis-quantiser aggressiveness knob — a clean-room encoder quality/size
-/// dial multiplying the calibrated [`TRELLIS_LAMBDA_SCALE`] base.
+/// dial multiplying the calibrated `TRELLIS_LAMBDA_SCALE` base.
 ///
 /// RFC 6386 specifies only token *decoding*; the level-assignment search the
 /// §13 trellis runs is a non-normative encoder decision (the spec is silent
@@ -4600,7 +4600,7 @@ pub struct EncodedMb {
 ///   non-normative Lagrangian cost `J = SSD + lambda * R`, where `D` is
 ///   the exact self-decode reconstruction SSD and `R` is the §13.3 token
 ///   bits plus the §11.2 / §11.4 mode-signal bits. `lambda` is derived
-///   from the frame quantiser (see [`rd_lambda`]). Luma and chroma modes
+///   from the frame quantiser (see `rd_lambda`). Luma and chroma modes
 ///   are chosen independently; B_PRED wins over the whole-block luma
 ///   modes when its total RD cost (plus the §11.2 B_PRED mode-flag) is
 ///   lower. The same [`predict_y16x16`] / [`predict_uv8x8`] /
@@ -4609,7 +4609,7 @@ pub struct EncodedMb {
 ///   sub-block (16 + 4 + 4 = 24 blocks); for the whole-block luma path
 ///   the 16 Y DCs are collected into a Y2 block and §14.3 forward-WHT'd.
 /// * **Quantisation**: §14.1 / §20.4 factors per
-///   [`MbDequantFactors::from_quant_indices`], with the `MbCoeffs`
+///   [`MbDequantFactors::from_quant_indices`](crate::dequant::MbDequantFactors::from_quant_indices), with the `MbCoeffs`
 ///   plane layout matching what the decoder produces.
 /// * **Token coding**: §13.3 walk in residual order Y2 → 16 Y
 ///   (`YAfterY2` / `YNoY2`) → 4 U (`UV`) → 4 V (`UV`), threaded through
@@ -5147,7 +5147,7 @@ pub fn count_block_branches(
 }
 
 /// Count the §13.4 branch counts for one whole macroblock's residual,
-/// mirroring [`encode_mb_tokens`] (Y2 if present, 16 Y sub-blocks, 4 U
+/// mirroring `encode_mb_tokens` (Y2 if present, 16 Y sub-blocks, 4 U
 /// sub-blocks, 4 V sub-blocks) and threading the §13.3 above / left
 /// predictor contexts through `count_block_branches`. The §20.16
 /// ABOVE / LEFT context-index tables match `encode_block_with_ctx`.
@@ -5156,7 +5156,7 @@ pub fn count_block_branches(
 /// driver ([`count_keyframe_branches`]) calls it row-by-row with
 /// frame-lived `above_ctx` and per-row `left_ctx` and respects
 /// `mb_skip_coeff` (skip MBs emit no tokens but clear their predictor
-/// slots via [`clear_skip_ctx`]).
+/// slots via `clear_skip_ctx`).
 pub fn count_mb_branches(
     raw_coeffs: &MbCoeffs,
     use_bpred: bool,
@@ -5219,7 +5219,7 @@ pub fn count_mb_branches(
 /// mirroring the §13.3 token-encode pass of
 /// [`encode_keyframe_with_reconstruction_and_token_updates`] —
 /// row-major raster, frame-lived `above` per-column context, per-row
-/// `left` reset, skip-MB context clearing via [`clear_skip_ctx`].
+/// `left` reset, skip-MB context clearing via `clear_skip_ctx`.
 ///
 /// `modes` and `all_coeffs` are the same per-MB outputs the keyframe
 /// driver feeds to its multi-partition token pass; `mb_cols` /
@@ -5823,7 +5823,7 @@ pub fn encode_keyframe_with_token_prob_updates(
 /// Internally the function takes two passes:
 ///
 ///   1. Encode with the §13.5 defaults and collect the per-position
-///      branch counts via the [`encode_keyframe_inner`]
+///      branch counts via the `encode_keyframe_inner`
 ///      `counts` side-channel.
 ///   2. Run [`fit_token_prob_updates`] to derive the
 ///      [`TokenProbUpdates`] payload that nets a positive bit saving
@@ -6926,7 +6926,7 @@ fn classify_segment(variance: u32, boundaries: &[u32; 3]) -> u8 {
 /// Encode a key frame with §9.3 / §10 segment-based adaptive quantisation.
 ///
 /// Each macroblock is sorted into one of four segments by its §10 luma
-/// variance ([`mb_luma_variance`] vs the config's `variance_boundaries`),
+/// variance (`mb_luma_variance` vs the config's `variance_boundaries`),
 /// and quantised at that segment's effective qindex
 /// (`clamp(base_y_ac_qi + quant_delta[seg], 0, 127)`). The frame header
 /// carries the §9.3 `update_segmentation()` block (delta-mode per-segment
@@ -9412,7 +9412,7 @@ pub fn encode_p_frame_multi_ref_auto_loop_filter(
 /// previous frame are used, unless they are updated in the current
 /// header." For a standalone encode (no prior frame state), pass
 /// `[0; 4]` for both; for a streaming caller, thread the values from
-/// the previous frame's effective deltas — [`Vp8InterStreamEncoder`]
+/// the previous frame's effective deltas — [`Vp8InterStreamEncoder`](crate::stream::Vp8InterStreamEncoder)
 /// does this automatically.
 ///
 /// Wire compatibility: `LoopFilterDeltas::default()` (with
@@ -9555,7 +9555,7 @@ pub fn encode_p_frame_multi_ref_with_token_updates(
 /// Internally the function takes two passes:
 ///
 ///   1. Encode with the §13.5 defaults and collect the per-position
-///      branch counts via the [`encode_p_frame_multi_ref_inner_with_counts`]
+///      branch counts via the `encode_p_frame_multi_ref_inner_with_counts`
 ///      `counts` side-channel.
 ///   2. Run [`fit_token_prob_updates`] to derive the
 ///      [`TokenProbUpdates`] payload that nets a positive bit saving
@@ -9577,7 +9577,7 @@ pub fn encode_p_frame_multi_ref_with_token_updates(
 /// emitted with the §13.5 defaults (i.e. `encode_keyframe` or
 /// `encode_keyframe_with_token_prob_updates(.., None)`). The decoder
 /// overlays the fitted payload on top of that base via
-/// [`Vp8DecoderState::decode_inter_frame`] (`overlay_token_probs(self.
+/// `Vp8DecoderState::decode_inter_frame` (`overlay_token_probs(self.
 /// coeff_probs, &coded.token_prob_updates)`); the encoder's two-pass
 /// fit also overlays on the §13.5 defaults, so the merged tables match
 /// byte-for-byte. Mixing a non-default-base keyframe with this
@@ -9956,7 +9956,7 @@ pub fn encode_p_frame_multi_ref_with_refresh_and_lf_deltas_and_intra_pick(
 ///
 ///   1. Encode with the §13.5 defaults — `token_updates = None` — and
 ///      `pick_intra = true`, collecting per-position branch counts via
-///      [`encode_p_frame_multi_ref_inner_with_counts_and_pick`]'s
+///      `encode_p_frame_multi_ref_inner_with_counts_and_pick`'s
 ///      `counts` side-channel.
 ///   2. Run [`fit_token_prob_updates`] (slack 2.0 — matches every other
 ///      inter fitter) to derive a [`TokenProbUpdates`] payload that nets
@@ -11761,7 +11761,7 @@ pub fn make_silent_keyframe_encoder() -> SilentKeyframeEncoder {
 ///   `0..=127` `u8` range, so an out-of-range numeric input cannot trip
 ///   an `as u8` truncation overflow.
 ///
-/// The function is pure — it does not touch [`crate::Encoder`] or
+/// The function is pure — it does not touch `crate::Encoder` or
 /// [`oxideav_core`] — so it is reachable under
 /// `--no-default-features` for an embedded image / video pipeline that
 /// wants to choose a `qindex` without building the framework adapter.
@@ -12869,7 +12869,7 @@ pub struct Vp8EncoderConfig {
     pub target_bitrate_bps: u32,
     /// When `true`, the §9.4 `loop_filter_level` / `sharpness_level` are
     /// chosen per frame by the RD selector
-    /// ([`select_filter_params`]) rather than taken from
+    /// ([`select_filter_params`](crate::loop_filter::select_filter_params)) rather than taken from
     /// [`lf_level`](Self::lf_level): the encoder picks the pair minimising
     /// post-§15 reconstruction SSD against the source. Defaults to `false`
     /// (the historical fixed-`lf_level` behaviour). RFC 6386 is silent on
@@ -13229,7 +13229,7 @@ pub struct Vp8TwoPassConfig {
     /// Frame-rate denominator. `0` is treated as `1`.
     pub fps_den: u32,
     /// When `true`, each second-pass frame's §9.4 `loop_filter_level` is
-    /// chosen by the RD selector ([`select_filter_level`]) rather than
+    /// chosen by the RD selector ([`select_filter_level`](crate::loop_filter::select_filter_level)) rather than
     /// taken from `base.lf_level`: the encoder picks, per frame, the level
     /// that minimises post-§15 reconstruction SSD against the source. The
     /// chosen level reaches the wire, so decoder lockstep holds. Defaults
@@ -13368,7 +13368,7 @@ impl Vp8TwoPassConfig {
 /// 3. **Encode pass** ([`Self::encode_frame`]): for each input frame,
 ///    look up its per-frame qindex, build a [`KeyframeParams`] with
 ///    that `y_ac_qi`, and drive the in-tree key/P encoders against the
-///    reference [`KeyframePlanes`] stashed inside the driver.  The
+///    reference [`KeyframePlanes`](crate::frame::KeyframePlanes) stashed inside the driver.  The
 ///    first call always emits a key frame; subsequent calls emit P
 ///    frames against the previous reconstruction.
 ///
@@ -13981,7 +13981,7 @@ fn ac_step_for_qindex(qindex: i32) -> f32 {
 ///
 /// Clean-room model (see the module comment above): the first-pass
 /// `bits_per_mb` surrogate is the predicted cost at
-/// [`RATE_MODEL_REF_QINDEX`]; scaling to another qindex multiplies by
+/// `RATE_MODEL_REF_QINDEX`; scaling to another qindex multiplies by
 /// `(ref_step / step) ^ γ`, then a per-MB floor is added so the
 /// coarsest quantiser still charges header / mode bits.
 pub fn estimate_bits_per_mb(complexity: f32, qindex: i32) -> f32 {

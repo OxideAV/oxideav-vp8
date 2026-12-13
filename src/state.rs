@@ -3,7 +3,7 @@
 //!
 //! [`decode_vp8`](crate::decoder::decode_vp8) is stateless: it decodes one
 //! key frame in isolation. The interframe machinery (§16) needs three
-//! things [`decode_vp8`] cannot provide:
+//! things [`decode_vp8`](crate::decoder::decode_vp8) cannot provide:
 //!
 //! 1. **A 3-slot reference-frame buffer.** §16.2 selects the prediction
 //!    source between the previously-decoded `LAST` frame, the `GOLDEN`
@@ -31,9 +31,9 @@
 //! reference-frame slots per §9 before returning the cropped I420 picture.
 //!
 //! Per-frame decode reuses the same building blocks the stateless key-frame
-//! driver does ([`decode_keyframe`], [`decode_and_dequantize_mb`],
-//! [`filter_frame`], the §16.3 / §16.4 inter-MB helpers
-//! ([`decode_inter_mb`] / [`decode_split_mv_mb`]), the §18 motion-comp
+//! driver does ([`decode_keyframe`](crate::frame::decode_keyframe), [`decode_and_dequantize_mb`],
+//! [`filter_frame`](crate::loop_filter::filter_frame), the §16.3 / §16.4 inter-MB helpers
+//! ([`decode_inter_mb`](crate::near_mv::decode_inter_mb) / [`decode_split_mv_mb`](crate::near_mv::decode_split_mv_mb)), the §18 motion-comp
 //! kernels, …); this module is purely the cross-frame composition layer.
 
 use crate::bool_decoder::BoolDecoder;
@@ -446,7 +446,7 @@ impl Vp8DecoderState {
     ///
     /// A key frame whose declared `width × height` exceeds
     /// `max_pixels_per_frame` is refused with
-    /// [`DecodeError::FrameTooLarge`](crate::decoder::DecodeError::FrameTooLarge)
+    /// [`DecodeError::FrameTooLarge`]
     /// before the decoder allocates its macroblock grid, so a tiny header
     /// declaring an enormous frame cannot drive a large allocation. Builder
     /// form: `Vp8DecoderState::new().with_max_pixels_per_frame(cap)`.

@@ -357,7 +357,7 @@ pub mod inter {
 }
 
 /// 0.1.13 alias surface for the §7.3 bool encoder. The current
-/// [`BoolEncoder`](crate::encoder::BoolEncoder) lives in
+/// [`BoolEncoder`] lives in
 /// [`crate::encoder`]; this module re-exposes it (and the
 /// classification helper) under the original 0.1.13 path.
 pub mod bool_encoder {

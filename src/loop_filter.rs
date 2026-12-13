@@ -284,8 +284,8 @@ fn hev(threshold: u8, p1: i32, p0: i32, q0: i32, q1: i32) -> bool {
 /// 8-pixel segment `[p3, p2, p1, p0, q0, q1, q2, q3]` at
 /// `seg[base..base + 8]`.
 ///
-/// If [`filter_yes`] passes, [`common_adjust`] is applied to the inner
-/// 4-pixel window with the outer taps gated by [`hev`]; when edge
+/// If `filter_yes` passes, [`common_adjust`] is applied to the inner
+/// 4-pixel window with the outer taps gated by `hev`; when edge
 /// variance is *low* the two pixels one step in (`p1`, `q1`) are
 /// additionally adjusted by roughly half the edge adjustment.
 #[inline]
@@ -322,7 +322,7 @@ pub fn subblock_filter(
 /// 8-pixel segment `[p3, p2, p1, p0, q0, q1, q2, q3]` at
 /// `seg[base..base + 8]`.
 ///
-/// If [`filter_yes`] passes and edge variance is *low*, the wider
+/// If `filter_yes` passes and edge variance is *low*, the wider
 /// adjustment is applied: six pixels symmetric about the edge are
 /// modified with decaying magnitude (3/7, 2/7, 1/7 of the edge
 /// difference). If edge variance is *high*, the simple [`common_adjust`]
@@ -1338,7 +1338,7 @@ pub fn calculate_mb_filter_level_inter(
 ///
 /// `ref_frames[r]` carries the per-MB ref frame (`None` = intra) in the
 /// same raster order as `modes` / `coeffs`. `inter_modes[r]` carries the
-/// §16.2 [`InterMode`] for inter MBs (ignored for intra), in the same
+/// §16.2 [`InterMode`](crate::near_mv::InterMode) for inter MBs (ignored for intra), in the same
 /// order. Both must have length `mb_rows * mb_cols`.
 pub fn filter_inter_frame(
     planes: &mut KeyframePlanes,
@@ -1960,7 +1960,7 @@ fn plane_visible_ssd(
 
 /// Total Y+U+V visible-window SSD of a reconstruction against its source.
 ///
-/// Sums [`plane_visible_ssd`] over the three planes; the chroma planes use
+/// Sums `plane_visible_ssd` over the three planes; the chroma planes use
 /// the §9.1-derived `⌈w/2⌉ × ⌈h/2⌉` window.
 pub fn reconstruction_ssd(planes: &KeyframePlanes, src: &SourcePlanes<'_>) -> u64 {
     let cw = src.width.div_ceil(2);

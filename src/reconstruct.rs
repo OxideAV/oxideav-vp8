@@ -81,7 +81,7 @@
 //! two reasons:
 //!
 //! 1. Y1 dequant factors (`Y1DequantFactors`) are already exposed by
-//!    [`inverse_transform`]; pulling them in here would force a choice
+//!    [`inverse_transform`](crate::inverse_transform); pulling them in here would force a choice
 //!    on the caller about quantiser-index plumbing that the §14.2
 //!    orchestration step itself does not care about.
 //! 2. The Y2 / chroma dequant scaling and clamping that RFC 6386 §14.1

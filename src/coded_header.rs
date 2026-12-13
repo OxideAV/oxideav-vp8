@@ -3,7 +3,7 @@
 //! Where `frame_header.rs` parses the uncompressed three-byte frame
 //! tag (and key-frame start code + width/height/scale) directly out
 //! of the input bytes, **this** module reads through the
-//! [`BoolDecoder`](crate::bool_decoder::BoolDecoder) over the
+//! [`BoolDecoder`] over the
 //! `first_partition_size`-byte control partition that immediately
 //! follows the uncompressed header. The whole §19.2 table is
 //! probability-128 fixed-width literals (no actual entropy coding of

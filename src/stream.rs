@@ -46,7 +46,7 @@
 //! re-decode. After every successful `encode_frame` call the three
 //! [`crate::state::RefFrameSlot`]s are atomically replaced with a clone
 //! of that reconstruction, matching the
-//! [`crate::state::Vp8DecoderState::decode_key_frame`] update logic
+//! `crate::state::Vp8DecoderState::decode_key_frame` update logic
 //! one-for-one.
 //!
 //! ## Reference
@@ -477,7 +477,7 @@ impl EncodedStreamFrame {
 ///   slot is replaced with the post-§15 reconstruction; GOLDEN and
 ///   ALTREF are left untouched.
 ///
-/// This mirrors the underlying [`encode_p_frame_zero_mv`] refresh
+/// This mirrors the underlying [`encode_p_frame_zero_mv`](crate::encoder::encode_p_frame_zero_mv) refresh
 /// ladder one-for-one.
 ///
 /// ## Per-frame self-decode invariant
@@ -499,7 +499,7 @@ impl EncodedStreamFrame {
 /// * The §9.5 partition count is whatever the caller put in
 ///   [`KeyframeParams::nbr_of_dct_partitions`] for K-frames; P-frames
 ///   stay single-partition this round (the underlying
-///   [`encode_p_frame_zero_mv`] hardwires 1).
+///   [`encode_p_frame_zero_mv`](crate::encoder::encode_p_frame_zero_mv) hardwires 1).
 /// * Mid-stream resize is rejected with
 ///   [`StreamEncodeError::DimensionsChanged`].
 #[derive(Debug, Clone)]
@@ -977,7 +977,7 @@ impl Vp8InterStreamEncoder {
     /// rebuilds `coeff_probs[4][8][3][11]` from defaults overlaid with
     /// the K-frame's payload, then the next P-frame's fitter again
     /// overlays its own payload on top of the §13.5 defaults. This
-    /// matches what [`crate::state::Vp8DecoderState::decode_inter_frame`]
+    /// matches what `crate::state::Vp8DecoderState::decode_inter_frame`
     /// does (`overlay_token_probs(self.coeff_probs, &coded.token_prob_updates)`
     /// where `self.coeff_probs` was reset to §13.5 defaults by the prior
     /// key frame).
@@ -2196,7 +2196,7 @@ pub struct AltrefStreamConfig {
     /// default) codes every frame at `params.y_ac_qi`. With a target the
     /// stream starts at `params.y_ac_qi` and then moves the quantiser
     /// frame by frame so that the stream's average rate approaches the
-    /// target (see [`RateControl`]); no frame is ever dropped, so a
+    /// target (see `RateControl`); no frame is ever dropped, so a
     /// target below what the coarsest quantiser produces is overshot.
     pub target_bitrate_bps: u32,
     /// Frames per second the rate target is spread over (default 30).

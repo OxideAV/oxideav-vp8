@@ -32,3 +32,35 @@ jobs:
           key: standalone
       - name: cargo build --lib --no-default-features
         run: cargo build --lib --no-default-features --verbose
+
+  release-preview:
+    name: release-plz
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536
+      - run: cargo binstall --no-confirm 'release-plz@=0.5.0'
+      - name: Verify the crate builds from the packaged files
+        run: cargo package
+      - name: Reject reused release numbers, including yanked versions
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'release-plz-')
+        run: |
+          curl --fail --silent --show-error --retry 3 https://index.crates.io/ox/id/oxideav-vp8 > "$RUNNER_TEMP/versions"
+          python3 - "$RUNNER_TEMP/versions" <<'PYTHON'
+          import json, sys, tomllib
+          with open("Cargo.toml", "rb") as manifest:
+              version = tomllib.load(manifest)["package"]["version"]
+          with open(sys.argv[1]) as index:
+              versions = {json.loads(line)["vers"] for line in index}
+          if not versions or version in versions:
+              sys.exit(f"Cannot confirm that oxideav-vp8 {version} is available for publication")
+          PYTHON
+      # Run the version calculation last. It only edits the disposable checkout.
+      - name: Preview the next release
+        run: release-plz update --no-changelog

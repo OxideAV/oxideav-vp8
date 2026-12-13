@@ -459,11 +459,10 @@ the second pass becomes a closed-loop bitrate controller:
 
 ```rust
 # use oxideav_vp8::encoder::Vp8TwoPassConfig;
-let config = Vp8TwoPassConfig {
-    target_bitrate_bps: 600_000,   // 600 kbps
-    fps_num: 30, fps_den: 1,
-    ..Vp8TwoPassConfig::default()
-};
+let config = Vp8TwoPassConfig::default()
+    .with_target_bitrate_bps(600_000) // 600 kbps
+    .with_fps_num(30)
+    .with_fps_den(1);
 ```
 
 `first_pass_analyze` converts the bits/sec target into a per-GOP byte

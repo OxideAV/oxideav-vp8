@@ -4,6 +4,14 @@ All notable changes to `oxideav-vp8` are recorded here.
 
 ## [Unreleased]
 
+## [0.2.11](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.10...v0.2.11) - 2026-12-13
+
+### Other
+
+- update README examples to use current public APIs
+- Repair rustdoc links and mark literal notation as code
+- Repair rustdoc links and mark literal notation as code
+
 ## [0.2.10](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.9...v0.2.10) - 2026-11-21
 
 ### Added

@@ -2969,9 +2969,9 @@ impl TrellisRateTables {
             }
         }
         for plane in 0..4 {
-            for k in 0..16 {
+            for (k, &band) in COEFF_BANDS.iter().enumerate() {
                 tables.zero_run[plane][k + 1] =
-                    tables.zero_run[plane][k] + tables.small[plane][COEFF_BANDS[k]][0][1][0];
+                    tables.zero_run[plane][k] + tables.small[plane][band][0][1][0];
             }
         }
         tables

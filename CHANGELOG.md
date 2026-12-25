@@ -4,6 +4,13 @@ All notable changes to `oxideav-vp8` are recorded here.
 
 ## [Unreleased]
 
+## [0.2.12](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.11...v0.2.12) - 2026-12-25
+
+### Other
+
+- Carry segmentation state across frames in the decoder
+- Iterate the coefficient band table directly in the zero-run rate setup
+
 ### Fixed
 
 - *(decoder)* segmentation state is carried across frames (RFC 6386 §9.3 /

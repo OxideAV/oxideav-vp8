@@ -629,8 +629,11 @@ pub fn write_segment_update_flags(enc: &mut BoolEncoder, enabled: bool) {
 ///
 /// The four `quantizer` / `loop_filter` slots carry the per-segment
 /// feature deltas (or absolute values, when `feature_mode_absolute`).
-/// `None` means "this segment's feature is not updated this frame" — the
-/// decoder leaves it at its persisted value (0 on a key frame). The three
+/// `None` codes a clear item flag, which the decoder reads as the value 0
+/// (§9.3 item 4b) whenever the feature-data block is present; when every
+/// slot is `None` the block is omitted altogether
+/// (`update_segment_feature_data = 0`) and the decoder keeps the feature
+/// data of the previous frame (zeroes after a key frame). The three
 /// `segment_prob` slots are the `mb_segment_tree_probs[3]` branch
 /// probabilities used to code each MB's `segment_id`; `None` means the
 /// decoder uses the default 255 ("always read a zero branch") for that

@@ -349,6 +349,18 @@ pub struct Vp8DecoderState {
     /// `[B_PRED, ZERO_MV, OTHER_MV, SPLIT_MV]` order. Same persistence
     /// semantics as [`ref_lf_deltas`](Self::ref_lf_deltas).
     pub mode_lf_deltas: [i16; 4],
+    /// Carried §9.3 segment feature data (per-segment quantizer and
+    /// loop-filter values plus the delta / absolute mode). Zeroed by
+    /// every key frame before its own header is applied; replaced as a
+    /// whole by a header with `update_segment_feature_data = 1`; kept
+    /// otherwise.
+    segment_features: SegmentFeatures,
+    /// Carried §10 per-macroblock segment map, raster order. Replaced by
+    /// a frame with `update_mb_segmentation_map = 1`, kept by every other
+    /// interframe (also across frames with segmentation disabled), and
+    /// cleared by a key frame that does not transmit a map. Empty means
+    /// "every macroblock in segment 0".
+    segment_map: Vec<u8>,
     /// Visible width carried across frames — VP8 §9.1 only re-transmits
     /// dimensions on key frames; an interframe uses the carried value.
     /// `None` before any key frame has been decoded.
@@ -410,6 +422,8 @@ impl Vp8DecoderState {
             sign_bias: SignBias::default(),
             ref_lf_deltas: [0; 4],
             mode_lf_deltas: [0; 4],
+            segment_features: SegmentFeatures::default(),
+            segment_map: Vec::new(),
             visible_width: None,
             visible_height: None,
             last_frame_shown: None,
@@ -551,7 +565,10 @@ impl Vp8DecoderState {
         let num_partitions = coded.nbr_of_dct_partitions as usize;
         let partitions = crate::decoder::carve_dct_partitions(dct_section, num_partitions)?;
 
-        let dequant_factors = resolve_segment_dequant_factors(&coded);
+        // §9.3: a key frame starts from zeroed segment feature data and
+        // applies its own header on top.
+        let segment_features = SegmentFeatures::default().updated_by(&coded);
+        let dequant_factors = resolve_segment_dequant_factors(&coded, &segment_features);
 
         // §13 token probabilities: a key frame resets the carried table to
         // the §13.5 defaults before overlaying its own updates (§16.1 last
@@ -559,7 +576,9 @@ impl Vp8DecoderState {
         // post-frame value is what becomes the next frame's entry state.
         let frame_coeff_probs: CoeffProbs = merge_default_token_probs(&coded.token_prob_updates);
 
-        let lf_config = FrameFilterConfig::keyframe(&coded);
+        let lf_config = FrameFilterConfig::keyframe(&coded)
+            .with_segment_abs(segment_features.absolute)
+            .with_segment_lf_level(segment_features.loop_filter);
         let planes = {
             // Token decoding and reconstruction as row units (see
             // `rows.rs`) — on the thread budget, or serially row by row
@@ -613,6 +632,16 @@ impl Vp8DecoderState {
         }
         self.ref_lf_deltas = new_ref_deltas;
         self.mode_lf_deltas = new_mode_deltas;
+
+        // §9.3 / §10 carry-state for the following interframes: the
+        // feature data as resolved above, and the map this frame coded
+        // (a key frame without a map puts every macroblock in segment 0).
+        self.segment_features = segment_features;
+        self.segment_map = if coded_segment_map(&coded) {
+            modes.iter().map(|mb| mb.segment_id.unwrap_or(0)).collect()
+        } else {
+            Vec::new()
+        };
 
         // §9.7 / §9.8 / §17.2 / §16.1: a key frame implicitly refreshes
         // all three reference slots; entropy / intra-mode / MV tables
@@ -724,7 +753,10 @@ impl Vp8DecoderState {
         let num_partitions = coded.nbr_of_dct_partitions as usize;
         let partitions = crate::decoder::carve_dct_partitions(dct_section, num_partitions)?;
 
-        let dequant_factors = resolve_segment_dequant_factors(&coded);
+        // §9.3: the carried feature data stays in force unless this
+        // header replaces it.
+        let segment_features = self.segment_features.updated_by(&coded);
+        let dequant_factors = resolve_segment_dequant_factors(&coded, &segment_features);
 
         let (mut planes, modes_out, has_coeffs_out, ref_frames_out, inter_modes_out) = if self
             .threads
@@ -805,11 +837,12 @@ impl Vp8DecoderState {
             }
 
             // Frame-header gates for the per-MB prefix (§19.3 `macroblock_header()`).
-            let segmentation_active = coded.segmentation_enabled
-                && coded
-                    .update_segmentation
-                    .as_ref()
-                    .is_some_and(|seg| seg.update_mb_segmentation_map);
+            let segmentation_active = coded_segment_map(&coded);
+            // §10: with segmentation enabled but no map in this frame,
+            // each macroblock keeps the segment the carried map gives it.
+            let carried_segment_map: Option<&[u8]> = (coded.segmentation_enabled
+                && !segmentation_active)
+                .then_some(self.segment_map.as_slice());
             let segment_probs: [u8; 3] = if segmentation_active {
                 let seg = coded
                     .update_segmentation
@@ -847,7 +880,7 @@ impl Vp8DecoderState {
                     let segment_id = if segmentation_active {
                         Some(read_segment_id(&mut dec, &segment_probs)?)
                     } else {
-                        None
+                        carried_segment_map.map(|map| map.get(raster).copied().unwrap_or(0))
                     };
                     let mb_skip_coeff = if skip_active {
                         dec.read_bool(skip_prob)?
@@ -1147,7 +1180,17 @@ impl Vp8DecoderState {
         // for the next frame's overlay (the §9.4 "deltas persist until
         // updated" rule).
         let lf_config =
-            FrameFilterConfig::interframe(&coded, self.ref_lf_deltas, self.mode_lf_deltas);
+            FrameFilterConfig::interframe(&coded, self.ref_lf_deltas, self.mode_lf_deltas)
+                .with_segment_abs(segment_features.absolute)
+                .with_segment_lf_level(segment_features.loop_filter);
+        // §9.3 / §10 carry-state: the feature data as resolved for this
+        // frame, and the map when this frame coded one.
+        self.segment_features = segment_features;
+        if coded_segment_map(&coded) {
+            self.segment_map.clear();
+            self.segment_map
+                .extend(modes_out.iter().map(|mb| mb.segment_id.unwrap_or(0)));
+        }
         self.ref_lf_deltas = lf_config.ref_deltas();
         self.mode_lf_deltas = lf_config.mode_deltas();
         if lf_config.loop_filter_level != 0 {
@@ -1282,6 +1325,11 @@ impl Vp8DecoderState {
             Some(seg) => core::array::from_fn(|i| seg.segment_prob[i].unwrap_or(255)),
             None => [255; 3],
         };
+        // §10: with segmentation enabled but no map in this frame, each
+        // macroblock keeps the segment the carried map gives it.
+        let carried_segment_map: Option<&[u8]> = (coded.segmentation_enabled
+            && segmentation.is_none())
+        .then_some(self.segment_map.as_slice());
         let skip_active = coded.mb_no_skip_coeff;
         let skip_prob = coded.prob_skip_false.unwrap_or(0);
         let prob_intra = coded.prob_intra.unwrap_or(0);
@@ -1301,7 +1349,8 @@ impl Vp8DecoderState {
                 let segment_id = if segmentation.is_some() {
                     Some(read_segment_id(dec, &segment_probs)?)
                 } else {
-                    None
+                    carried_segment_map
+                        .map(|map| map.get(mb_row * mb_cols + mb_col).copied().unwrap_or(0))
                 };
                 let mb_skip_coeff = if skip_active {
                     dec.read_bool(skip_prob)?
@@ -1499,22 +1548,62 @@ fn read_segment_id(
 /// Resolve the four per-segment dequant factors for a frame (the
 /// interframe-friendly version of `resolve_segment_dequant_factors` in
 /// `decoder`; both apply the §10 segment override on the §9.6 baseline).
-fn resolve_segment_dequant_factors(coded: &Vp8CodedHeader) -> [MbDequantFactors; MAX_MB_SEGMENTS] {
+///
+/// `features` is the §9.3 feature data in force for the frame — the
+/// carried values with the frame's own update (if any) applied; it is
+/// consulted only while segmentation is enabled.
+fn resolve_segment_dequant_factors(
+    coded: &Vp8CodedHeader,
+    features: &SegmentFeatures,
+) -> [MbDequantFactors; MAX_MB_SEGMENTS] {
     let base = MbDequantFactors::from_quant_indices(&coded.quant_indices);
     let mut out = [base; MAX_MB_SEGMENTS];
-    if coded.segmentation_enabled
-        && let Some(seg) = coded.update_segmentation
-    {
-        for (i, slot) in out.iter_mut().enumerate() {
-            let qval = seg.quantizer_update[i].unwrap_or(0) as i32;
-            *slot = MbDequantFactors::for_segment(
-                &coded.quant_indices,
-                qval,
-                seg.segment_feature_mode_absolute,
-            );
+    if coded.segmentation_enabled {
+        for (slot, &qval) in out.iter_mut().zip(features.quantizer.iter()) {
+            *slot =
+                MbDequantFactors::for_segment(&coded.quant_indices, qval as i32, features.absolute);
         }
     }
     out
+}
+
+/// §9.3 segment feature data in force for a frame: the per-segment
+/// quantizer and loop-filter values and whether they replace the frame
+/// baseline (`absolute`) or are added to it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+struct SegmentFeatures {
+    absolute: bool,
+    quantizer: [i16; MAX_MB_SEGMENTS],
+    loop_filter: [i16; MAX_MB_SEGMENTS],
+}
+
+impl SegmentFeatures {
+    /// The feature data after `coded`'s `update_segmentation()` block: a
+    /// header with `update_segment_feature_data = 1` replaces every item
+    /// (an item whose flag is clear is 0, §9.3 item 4b); any other header
+    /// leaves the carried data as it was.
+    fn updated_by(self, coded: &Vp8CodedHeader) -> Self {
+        match coded.update_segmentation {
+            Some(seg) if coded.segmentation_enabled && seg.update_segment_feature_data => {
+                SegmentFeatures {
+                    absolute: seg.segment_feature_mode_absolute,
+                    quantizer: seg.quantizer_update.map(|v| v.unwrap_or(0)),
+                    loop_filter: seg.loop_filter_update.map(|v| v.unwrap_or(0)),
+                }
+            }
+            _ => self,
+        }
+    }
+}
+
+/// Whether the frame codes a `segment_id` per macroblock (§10: both
+/// `segmentation_enabled` and `update_mb_segmentation_map` set).
+fn coded_segment_map(coded: &Vp8CodedHeader) -> bool {
+    coded.segmentation_enabled
+        && coded
+            .update_segmentation
+            .as_ref()
+            .is_some_and(|seg| seg.update_mb_segmentation_map)
 }
 
 /// Overlay a frame's `token_prob_update()` block onto a carried CoeffProbs.

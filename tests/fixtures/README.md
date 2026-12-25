@@ -22,3 +22,17 @@ The same fixtures live in the workspace under
 They are vendored here so the standalone `oxideav-vp8` crate repo (which
 does not carry the workspace `docs/` tree) can `include_bytes!` them at
 test-build time.
+
+## Multi-frame vectors checked by MD5
+
+`vp80-00-comprehensive-010/` and `vp80-00-comprehensive-013/` hold two of
+the public VP8 test vectors, used by `tests/conformance_vectors.rs`:
+
+* `input.ivf` — the vector as published (57 frames at 320×240 and 29
+  frames at 176×144).
+* `frames.md5` — the published per-frame digest list: one
+  `<md5>  <name>` line per displayed frame, the MD5 of the cropped I420
+  picture (`Y`, then `U`, then `V`).
+
+Both exercise segmentation state that interframes inherit instead of
+re-transmitting (RFC 6386 §9.3 / §10).

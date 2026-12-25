@@ -1131,6 +1131,13 @@ impl FrameFilterConfig {
     /// frame's `mb_lf_adjustments` updates on top. The four `ref` indices
     /// are `{CURRENT=0, LAST=1, GOLDEN=2, ALTREF=3}` and the four `mode`
     /// indices are `{B_PRED=0, ZERO_MV=1, NEAREST/NEAR/NEW_MV=2, SPLIT_MV=3}`.
+    ///
+    /// The §9.3 per-segment levels are taken from this header alone. They
+    /// persist as well when the header carries no feature-data update, so
+    /// a caller tracking a stream overrides them with its carried values
+    /// through [`with_segment_abs`](Self::with_segment_abs) and
+    /// [`with_segment_lf_level`](Self::with_segment_lf_level), as
+    /// [`Vp8DecoderState`](crate::state::Vp8DecoderState) does.
     pub fn interframe(
         header: &crate::Vp8CodedHeader,
         carried_ref_deltas: [i16; 4],

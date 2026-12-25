@@ -4,6 +4,27 @@ All notable changes to `oxideav-vp8` are recorded here.
 
 ## [Unreleased]
 
+### Fixed
+
+- *(decoder)* segmentation state is carried across frames (RFC 6386 §9.3 /
+  §10, [#33](https://github.com/OxideAV/oxideav-vp8/issues/33)): an
+  interframe with `update_segment_feature_data = 0` keeps the earlier
+  per-segment quantizer / loop-filter values and delta-or-absolute mode,
+  and one with `update_mb_segmentation_map = 0` keeps the earlier
+  per-macroblock segment map (also across a frame that switches
+  segmentation off). A key frame starts again from zeroed values and an
+  all-zero map. Both were previously treated as zero on every frame that
+  omitted them.
+
+### Other
+
+- conformance vectors `vp80-00-comprehensive-010` and `-013` vendored with
+  their per-frame MD5 lists; every displayed frame is checked serially and
+  on a thread budget (`tests/conformance_vectors.rs`)
+- hand-built streams pin each carry rule against an explicit-state
+  equivalent and, when available, the `ffmpeg -c:v libvpx` black-box
+  decode (`tests/decoder_segmentation_persistence.rs`)
+
 ## [0.2.11](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.10...v0.2.11) - 2026-12-13
 
 ### Other

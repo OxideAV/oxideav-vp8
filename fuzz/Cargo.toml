@@ -733,7 +733,7 @@ libfuzzer-sys = "0.4"
 # `oxideav_core::Decoder` trait impl (`Vp8Decoder`) end-to-end:
 # `Packet` in, `Frame` out. Resolves to the same published version the
 # `oxideav-vp8` path dep already pulls in transitively.
-oxideav-core = "0.1"
+oxideav-core = "0.3"
 
 [dependencies.oxideav-vp8]
 path = ".."

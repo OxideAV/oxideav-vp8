@@ -4,6 +4,12 @@ All notable changes to `oxideav-vp8` are recorded here.
 
 ## [Unreleased]
 
+## [0.2.13](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.12...v0.2.13) - 2026-12-27
+
+### Other
+
+- Require oxideav-core 0.3
+
 ## [0.2.12](https://github.com/OxideAV/oxideav-vp8/compare/v0.2.11...v0.2.12) - 2026-12-25
 
 ### Other
